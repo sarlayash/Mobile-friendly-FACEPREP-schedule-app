@@ -36,12 +36,29 @@
  .installed .room{font-size:1rem;color:#343434}
  .installed .notes{margin-top:18px}
 }
-</style></head><body><header><div class="wrap"><div class="brand"><img class="app-mark" src="./icon-192.png" width="32" height="32" alt="">FACEPREP <span>JIET · IST</span><button id="install" hidden>Install app</button></div><h1>Kapil’s schedule</h1><p class="trainer">Advanced Algorithms · Technical Trainer 2</p><img class="poster" src="./faceprep-banner.webp" width="1600" height="533" alt="FACE Prep banner with the orange brand mark and a portrait"></div></header>
+
+.now{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:9px 0 0;color:#ededed;font-size:1rem}
+#clock{font-weight:750;font-variant-numeric:tabular-nums}
+.installed .now{margin-top:6px}
+</style></head><body><header><div class="wrap"><div class="brand"><img class="app-mark" src="./icon-192.png" width="32" height="32" alt="">FACEPREP <span>JIET · IST</span><button id="install" hidden>Install app</button></div><h1>Kapil’s schedule</h1><p class="trainer">Advanced Algorithms · Technical Trainer 2</p><div class="now" aria-label="Current date and time in India"><time id="current-date"></time><span><time id="clock"></time> IST</span></div><img class="poster" src="./faceprep-banner.webp" width="1600" height="533" alt="FACE Prep banner with the orange brand mark and a portrait"></div></header>
 <main class="wrap"><div class="toolbar"><div class="actions" aria-label="Schedule view"><button id="today">Today</button><button id="week" aria-pressed="false">Full week</button></div><label>Section <select id="section"><option value="">All</option></select></label></div><nav class="days" id="days" aria-label="Choose a day"></nav><div id="schedule" aria-live="polite"></div><aside class="notes"><p>Times follow the Kapil_Schedule trainer tab and are in IST.</p><p>* Room from the section timetable. Confirm on campus if needed.</p></aside></main>
 <script>
 if (window.navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
  document.documentElement.classList.add('installed');
 }
+const calendarDate = document.querySelector('#current-date');
+const clock = document.querySelector('#clock');
+const zone = 'Asia/Kolkata';
+const dateFormat = new Intl.DateTimeFormat('en-IN',{timeZone:zone,weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const clockFormat = new Intl.DateTimeFormat('en-IN',{timeZone:zone,hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true});
+function refreshClock(){
+ const now = new Date();
+ calendarDate.textContent = dateFormat.format(now);
+ clock.textContent = clockFormat.format(now).toUpperCase();
+ clock.dateTime = now.toISOString();
+}
+refreshClock();
+setInterval(refreshClock,1000);
 const names=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const slots=[['8:10 AM','9:40 AM'],['9:50 AM','11:20 AM'],['11:30 AM','1:00 PM'],['1:30 PM','3:00 PM']];
 const timetable=[
@@ -93,7 +110,7 @@ function render(){
 today.onclick=()=>{followToday=true;render();focusTodayInStrip()};
 week.onclick=()=>{followToday=false;selected=null;render()};
 section.onchange=()=>{try{localStorage.setItem('faceprep-section',section.value)}catch{}render()};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshClock();render()}});
 function focusTodayInStrip(){
  if(!document.documentElement.classList.contains('installed') || weekday()<0)return;
  const button=buttons[weekday()];
